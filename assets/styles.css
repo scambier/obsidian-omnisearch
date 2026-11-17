@@ -60,6 +60,18 @@
   color: var(--text-muted);
 }
 
+/* Fill the whole result width, so that the date can be right-aligned */
+.omnisearch-result__content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.omnisearch-result__date {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
 .omnisearch-result__body {
   white-space: normal;
   font-size: small;

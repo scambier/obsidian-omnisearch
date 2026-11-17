@@ -6,6 +6,7 @@ import {
   Platform,
 } from 'obsidian'
 import { isSearchMatch, type SearchMatch } from '../globals'
+import type { ResultDateKind } from '../settings/utils'
 
 export function pathWithoutFilename(path: string): string {
   const split = path.split('/')
@@ -231,6 +232,55 @@ export function isFileFromDataloom(path: string): boolean {
 export function getExtension(path: string): string {
   const split = path.split('.')
   return split[split.length - 1]?.toLowerCase() ?? ''
+}
+
+/**
+ * Parses a date read from a note's frontmatter.
+ * Accepts Date objects, timestamps and ISO-like strings such as
+ * "2024-05-09", "2024-05-09 15:00", "2024-05-09T15:00:14Z" or
+ * "2024-05-09T15:00:14+02:00".
+ * Strings without a UTC offset are read as local time.
+ * Returns null if the value is missing or can't be parsed.
+ */
+export function parseFrontmatterDate(value: unknown): Date | null {
+  let date: Date
+  if (value instanceof Date) {
+    date = value
+  } else if (typeof value === 'number') {
+    date = new Date(value)
+  } else if (typeof value === 'string') {
+    const match =
+      /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(Z|[+-]\d{2}:?\d{2})?)?$/.exec(
+        value.trim()
+      )
+    if (!match) return null
+    const [, day, time = '00:00', offset = ''] = match
+    // `new Date()` doesn't accept "+0200", only "+02:00"
+    const isoOffset =
+      offset.length === 5 ? `${offset.slice(0, 3)}:${offset.slice(3)}` : offset
+    // Always pass a time: date-only strings would be parsed as UTC
+    date = new Date(`${day}T${time}${isoOffset}`)
+  } else {
+    return null
+  }
+  return isNaN(date.getTime()) ? null : date
+}
+
+/**
+ * Returns the date to display next to a search result, or null if disabled.
+ * A valid frontmatter date takes precedence over the file's
+ * creation/modification time, which can be unreliable on synced vaults.
+ */
+export function getResultDate(
+  kind: ResultDateKind,
+  stat: { ctime: number; mtime: number } | undefined,
+  frontmatterValue?: unknown
+): Date | null {
+  if (kind === 'none') return null
+  const fromFrontmatter = parseFrontmatterDate(frontmatterValue)
+  if (fromFrontmatter) return fromFrontmatter
+  if (!stat) return null
+  return new Date(kind === 'created' ? stat.ctime : stat.mtime)
 }
 
 export function chunkArray<T>(arr: T[], len: number): T[][] {

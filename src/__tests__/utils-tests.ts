@@ -5,6 +5,7 @@ import {
   getTagsFromMetadata,
   getExtension,
   getFrontmatterEndOffset,
+  getResultDate,
   isFileBase,
   isFileCanvas,
   isFileExcalidraw,
@@ -13,6 +14,7 @@ import {
   isFileOffice,
   isFilePDF,
   normalizeExactMatchContent,
+  parseFrontmatterDate,
   removeBase64Images,
 } from '../tools/utils'
 
@@ -228,6 +230,64 @@ describe('Utils', () => {
       expect(isFilePDF('PDF/notes.md')).toBe(false)
       expect(isFileCanvas('Canvas/notes.md')).toBe(false)
       expect(isFileOffice('document.pdf')).toBe(false)
+    })
+  })
+
+  describe('parseFrontmatterDate', () => {
+    it('should read dates without offset as local time', () => {
+      expect(parseFrontmatterDate('2025-05-20 14:49')).toEqual(
+        new Date(2025, 4, 20, 14, 49)
+      )
+      expect(parseFrontmatterDate('2024-05-09T15:00:14')).toEqual(
+        new Date(2024, 4, 9, 15, 0, 14)
+      )
+    })
+    it('should read date-only strings as local midnight', () => {
+      expect(parseFrontmatterDate('2024-05-09')).toEqual(new Date(2024, 4, 9))
+    })
+    it('should honor UTC offsets', () => {
+      const expected = new Date(Date.UTC(2024, 4, 9, 13, 0, 14))
+      expect(parseFrontmatterDate('2024-05-09T13:00:14Z')).toEqual(expected)
+      expect(parseFrontmatterDate('2024-05-09T15:00:14+02:00')).toEqual(
+        expected
+      )
+      expect(parseFrontmatterDate('2024-05-09T15:00:14+0200')).toEqual(expected)
+    })
+    it('should accept Date objects and timestamps', () => {
+      const date = new Date(2024, 0, 2, 3, 4)
+      expect(parseFrontmatterDate(date)).toEqual(date)
+      expect(parseFrontmatterDate(date.getTime())).toEqual(date)
+    })
+    it('should return null for invalid values', () => {
+      expect(parseFrontmatterDate(undefined)).toBeNull()
+      expect(parseFrontmatterDate('')).toBeNull()
+      expect(parseFrontmatterDate('yesterday')).toBeNull()
+      expect(parseFrontmatterDate('2024-13-45')).toBeNull()
+      expect(parseFrontmatterDate(['2024-05-09'])).toBeNull()
+    })
+  })
+
+  describe('getResultDate', () => {
+    const stat = { ctime: 1_000_000, mtime: 2_000_000 }
+    it('should return null when disabled', () => {
+      expect(getResultDate('none', stat, '2024-05-09')).toBeNull()
+    })
+    it('should return the file creation or modification date', () => {
+      expect(getResultDate('created', stat)).toEqual(new Date(stat.ctime))
+      expect(getResultDate('modified', stat)).toEqual(new Date(stat.mtime))
+    })
+    it('should prefer a valid frontmatter date', () => {
+      expect(getResultDate('created', stat, '2024-05-09 15:00')).toEqual(
+        new Date(2024, 4, 9, 15, 0)
+      )
+    })
+    it('should fall back to the file date if the frontmatter date is invalid', () => {
+      expect(getResultDate('created', stat, 'not a date')).toEqual(
+        new Date(stat.ctime)
+      )
+    })
+    it('should return null without a file date or a frontmatter date', () => {
+      expect(getResultDate('created', undefined)).toBeNull()
     })
   })
 })

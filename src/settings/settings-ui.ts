@@ -1,8 +1,13 @@
 import { Setting } from 'obsidian'
 import { showExcerpt } from '.'
 import type OmnisearchPlugin from '../main'
-import type { OmnisearchSettings } from './utils'
-import { htmlDescription, saveSettings } from './utils'
+import {
+  DEFAULT_RESULT_DATE_FORMAT,
+  htmlDescription,
+  type OmnisearchSettings,
+  type ResultDateKind,
+  saveSettings,
+} from './utils'
 
 export function injectSettingsUserInterface(
   plugin: OmnisearchPlugin,
@@ -128,5 +133,59 @@ export function injectSettingsUserInterface(
         settings.highlight = v
         await saveSettings(plugin)
       })
+    )
+
+  // Show date in results
+  new Setting(containerEl)
+    .setName('Show date in results')
+    .setDesc(
+      'Displays the creation or modification date of each note, on the same line as its folder path.'
+    )
+    .addDropdown(dropdown =>
+      dropdown
+        .addOptions({
+          none: 'Disabled',
+          created: 'Creation date',
+          modified: 'Modification date',
+        })
+        .setValue(settings.resultDate)
+        .onChange(async v => {
+          settings.resultDate = v as ResultDateKind
+          await saveSettings(plugin)
+        })
+    )
+
+  // Date property
+  new Setting(containerEl)
+    .setName('Date property')
+    .setDesc(
+      htmlDescription(`Optional. Name of a property (e.g. <code>created</code>) to read the date from.
+          Falls back to the file's date if a note doesn't have this property, or if it's not a valid date.`)
+    )
+    .addText(component =>
+      component
+        .setValue(settings.resultDateProperty)
+        .onChange(async v => {
+          settings.resultDateProperty = v
+          await saveSettings(plugin)
+        })
+    )
+
+  // Date format
+  new Setting(containerEl)
+    .setName('Date format')
+    .setDesc(
+      htmlDescription(
+        `<a href="https://momentjs.com/docs/#/displaying/format/">Moment.js format</a> of the displayed date.`
+      )
+    )
+    .addText(component =>
+      component
+        .setPlaceholder(DEFAULT_RESULT_DATE_FORMAT)
+        .setValue(settings.resultDateFormat)
+        .onChange(async v => {
+          settings.resultDateFormat = v
+          await saveSettings(plugin)
+        })
     )
 }
