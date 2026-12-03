@@ -77,7 +77,7 @@ export class SettingsTab extends PluginSettingTab {
     injectSettingsUserInterface(this.plugin, settings, containerEl)
     containerEl.createEl('hr')
     injectSettingsWeighting(this.plugin, settings, containerEl, () => {
-      this.display()
+      this.update()
     })
     containerEl.createEl('hr')
     injectSettingsHttp(this.plugin, settings, containerEl)
