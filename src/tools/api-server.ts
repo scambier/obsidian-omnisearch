@@ -57,7 +57,7 @@ export function getServer(plugin: OmnisearchPlugin) {
           host: plugin.settings.DANGER_httpHost ?? 'localhost',
         },
         () => {
-          console.log(`Omnisearch - Started HTTP server on port ${port}`)
+          console.warn(`Omnisearch - Started HTTP server on port ${port}`)
           if (
             plugin.settings.DANGER_httpHost &&
             plugin.settings.DANGER_httpHost !== 'localhost'

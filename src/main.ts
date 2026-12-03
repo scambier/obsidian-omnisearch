@@ -251,7 +251,6 @@ export default class OmnisearchPlugin extends Plugin {
   }
 
   private async populateIndex(): Promise<void> {
-    console.time('Indexing total time')
     indexingStep.set(IndexingStepType.ReadingFiles)
     const files = this.app.vault
       .getFiles()
@@ -263,12 +262,8 @@ export default class OmnisearchPlugin extends Plugin {
 
     const searchEngine = this.searchEngine
     if (isCacheEnabled()) {
-      console.time('Loading index from cache')
       indexingStep.set(IndexingStepType.LoadingCache)
-      const hasCache = await searchEngine.loadCache()
-      if (hasCache) {
-        console.timeEnd('Loading index from cache')
-      }
+      await searchEngine.loadCache()
     }
 
     const diff = searchEngine.getDocumentsToReindex(
@@ -320,7 +315,6 @@ export default class OmnisearchPlugin extends Plugin {
       }
     }
 
-    console.timeEnd('Indexing total time')
     if (diff.toAdd.length >= 1000 && isCacheEnabled()) {
       new Notice(`Your files have been indexed.`)
     }
