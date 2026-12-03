@@ -49,6 +49,12 @@ export async function saveSettings(plugin: Plugin): Promise<void> {
 export function isCacheEnabled(): boolean {
   return !Platform.isIosApp && settings.useCache
 }
+
+/** Which date to display in search results */
+export type ResultDateKind = 'none' | 'created' | 'modified'
+
+export const DEFAULT_RESULT_DATE_FORMAT = 'YYYY-MM-DD HH:mm'
+
 export interface OmnisearchSettings extends WeightingSettings {
   weightCustomProperties: { name: string; weight: number }[]
   /** Enables caching to speed up indexing */
@@ -94,6 +100,12 @@ export interface OmnisearchSettings extends WeightingSettings {
   renderLineReturnInExcerpts: boolean
   /** Prefer body matches over frontmatter matches when building excerpts */
   excerptSkipFrontmatter: boolean
+  /** Date displayed on the folder path line of each result */
+  resultDate: ResultDateKind
+  /** Optional frontmatter property to read the displayed date from, before falling back to the file's date */
+  resultDateProperty: string
+  /** Moment.js format of the displayed date */
+  resultDateFormat: string
   /** Enable a "create note" button in the Vault Search modal */
   showCreateButton: boolean
   /** Re-execute the last query when opening Omnisearch */

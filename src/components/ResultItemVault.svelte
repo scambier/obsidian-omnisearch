@@ -3,6 +3,7 @@
   import type { ResultNote } from '../globals'
   import {
     getExtension,
+    getResultDate,
     isFileCanvas,
     isFileBase,
     isFileExcalidraw,
@@ -12,7 +13,8 @@
   } from '../tools/utils'
   import ResultItemContainer from './ResultItemContainer.svelte'
   import type OmnisearchPlugin from '../main'
-  import { setIcon, TFile } from 'obsidian'
+  import { moment, setIcon, TFile } from 'obsidian'
+  import { DEFAULT_RESULT_DATE_FORMAT } from '../settings/utils'
   import { onDestroy, onMount } from 'svelte'
   import type { SearchMatch } from '../globals'
 
@@ -127,6 +129,34 @@
     }
   }
 
+  // Obsidian types `moment` as a namespace, but at runtime it's the moment() function
+  const formatDate = (date: Date, format: string): string =>
+    (moment as unknown as (d: Date) => { format(f: string): string })(
+      date
+    ).format(format)
+
+  /**
+   * The formatted date shown on the folder path line, or an empty string
+   * if the "Show date in results" setting is disabled.
+   */
+  function getDisplayedDate(path: string): string {
+    const { resultDate, resultDateProperty, resultDateFormat } = plugin.settings
+    if (resultDate === 'none') return ''
+    const file = plugin.app.vault.getAbstractFileByPath(path)
+    if (!(file instanceof TFile)) return ''
+    const property = resultDateProperty.trim()
+    const frontmatterValue = property
+      ? plugin.app.metadataCache.getFileCache(file)?.frontmatter?.[property]
+      : undefined
+    const date = getResultDate(resultDate, file.stat, frontmatterValue)
+    return date
+      ? formatDate(date, resultDateFormat || DEFAULT_RESULT_DATE_FORMAT)
+      : ''
+  }
+
+  $: displayedDate = getDisplayedDate(note.path)
+  $: showFolderPath = plugin.settings.showFilePath && !!notePath
+
   $: matchesTitle = plugin.textProcessor.getMatches(title, note.foundWords)
   $: matchesNotePath = plugin.textProcessor.getMatches(
     notePath,
@@ -200,7 +230,7 @@
   on:longpress
   on:mousemove
   {selected}>
-  <div>
+  <div class="omnisearch-result__content">
     <div class="omnisearch-result__title-container">
       <span class="omnisearch-result__title">
         {#if note.isEmbed}
@@ -233,16 +263,21 @@
       </span>
     </div>
 
-    <!-- Folder path -->
-    {#if plugin.settings.showFilePath && notePath}
+    <!-- Folder path, and date on the same line -->
+    {#if showFolderPath || displayedDate}
       <div class="omnisearch-result__folder-path">
-        <!-- Folder Icon -->
-        {#if folderIconSVG}
-          <span class="omnisearch-result__icon" use:renderSVG={folderIconSVG}></span>
+        {#if showFolderPath}
+          <!-- Folder Icon -->
+          {#if folderIconSVG}
+            <span class="omnisearch-result__icon" use:renderSVG={folderIconSVG}></span>
+          {/if}
+          <span>
+            {@html plugin.textProcessor.highlightText(notePath, matchesNotePath)}
+          </span>
         {/if}
-        <span>
-          {@html plugin.textProcessor.highlightText(notePath, matchesNotePath)}
-        </span>
+        {#if displayedDate}
+          <span class="omnisearch-result__date">{displayedDate}</span>
+        {/if}
       </div>
     {/if}
 

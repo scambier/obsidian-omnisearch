@@ -10,7 +10,11 @@ import { injectSettingsHttp } from './settings-http'
 import { injectSettingsIndexing } from './settings-indexing'
 import { injectSettingsUserInterface } from './settings-ui'
 import { injectSettingsWeighting } from './settings-weighting'
-import { type OmnisearchSettings, saveSettings } from './utils'
+import {
+  DEFAULT_RESULT_DATE_FORMAT,
+  type OmnisearchSettings,
+  saveSettings,
+} from './utils'
 
 /**
  * A store to reactively toggle the `showExcerpt` setting on the fly
@@ -136,6 +140,9 @@ export function getDefaultSettings(app: App): OmnisearchSettings {
     maxEmbeds: 5,
     renderLineReturnInExcerpts: true,
     excerptSkipFrontmatter: true,
+    resultDate: 'none',
+    resultDateProperty: '',
+    resultDateFormat: DEFAULT_RESULT_DATE_FORMAT,
     showCreateButton: false,
     highlight: true,
     showPreviousQueryResults: true,
