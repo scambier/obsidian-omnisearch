@@ -195,7 +195,7 @@ export default class OmnisearchPlugin extends Plugin {
 
   onunload(): void {
     // @ts-expect-error - the global API is defined at runtime in tools/api.ts
-    delete globalThis['omnisearch']
+    delete window['omnisearch']
 
     if (this.refreshIndexCallback) {
       removeEventListener('blur', this.refreshIndexCallback)
