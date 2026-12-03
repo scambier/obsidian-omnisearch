@@ -66,7 +66,7 @@ export default class OmnisearchPlugin extends Plugin {
     this.settings = await loadSettings(this)
     this.addSettingTab(new SettingsTab(this))
 
-    if (!Platform.isMobile) {
+    if (Platform.isDesktop) {
       import('./tools/api-server')
         .then(m => (this.apiHttpServer = m.getServer(this)))
         .catch(e => {
