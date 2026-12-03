@@ -66,7 +66,7 @@ export default class OmnisearchPlugin extends Plugin {
     this.settings = await loadSettings(this)
     this.addSettingTab(new SettingsTab(this))
 
-    if (!Platform.isMobile) {
+    if (Platform.isDesktop) {
       import('./tools/api-server')
         .then(m => (this.apiHttpServer = m.getServer(this)))
         .catch(e => {
@@ -195,7 +195,7 @@ export default class OmnisearchPlugin extends Plugin {
 
   onunload(): void {
     // @ts-expect-error - the global API is defined at runtime in tools/api.ts
-    delete globalThis['omnisearch']
+    delete window['omnisearch']
 
     if (this.refreshIndexCallback) {
       removeEventListener('blur', this.refreshIndexCallback)
@@ -251,7 +251,6 @@ export default class OmnisearchPlugin extends Plugin {
   }
 
   private async populateIndex(): Promise<void> {
-    console.time('Indexing total time')
     indexingStep.set(IndexingStepType.ReadingFiles)
     const files = this.app.vault
       .getFiles()
@@ -263,12 +262,8 @@ export default class OmnisearchPlugin extends Plugin {
 
     const searchEngine = this.searchEngine
     if (isCacheEnabled()) {
-      console.time('Loading index from cache')
       indexingStep.set(IndexingStepType.LoadingCache)
-      const hasCache = await searchEngine.loadCache()
-      if (hasCache) {
-        console.timeEnd('Loading index from cache')
-      }
+      await searchEngine.loadCache()
     }
 
     const diff = searchEngine.getDocumentsToReindex(
@@ -320,7 +315,6 @@ export default class OmnisearchPlugin extends Plugin {
       }
     }
 
-    console.timeEnd('Indexing total time')
     if (diff.toAdd.length >= 1000 && isCacheEnabled()) {
       new Notice(`Your files have been indexed.`)
     }
