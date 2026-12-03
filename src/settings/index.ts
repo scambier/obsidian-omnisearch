@@ -43,9 +43,6 @@ export class SettingsTab extends PluginSettingTab {
       span.appendChild(strong)
     }
 
-    // Settings main title
-    containerEl.createEl('h1', { text: 'Omnisearch' })
-
     /*
      * Sponsor links - Thank you!
      */
