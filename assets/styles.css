@@ -163,3 +163,17 @@
     rgba(222, 183, 110, 1)
   );
 }
+
+.omnisearch-disabled-warning {
+  color: var(--text-accent);
+}
+
+.omnisearch-sponsor-iframe {
+  border: 0;
+}
+
+.omnisearch-sponsor-image {
+  border: 0;
+  height: 36px;
+  margin-left: 1em;
+}

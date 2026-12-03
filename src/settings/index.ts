@@ -38,7 +38,7 @@ export class SettingsTab extends PluginSettingTab {
     if (this.app.loadLocalStorage(K_DISABLE_OMNISEARCH) == '1') {
       const span = containerEl.createSpan()
       const strong = createEl('strong')
-      strong.style.color = 'var(--text-accent)'
+      strong.addClass('omnisearch-disabled-warning')
       strong.textContent = '⚠️ OMNISEARCH IS DISABLED ⚠️'
       span.appendChild(strong)
     }
@@ -58,7 +58,7 @@ export class SettingsTab extends PluginSettingTab {
     iframe.setAttribute('title', 'Sponsor scambier')
     iframe.setAttribute('height', '35')
     iframe.setAttribute('width', '116')
-    iframe.style.border = '0'
+    iframe.addClass('omnisearch-sponsor-iframe')
     divSponsor.appendChild(iframe)
 
     // Ko-fi
@@ -69,9 +69,7 @@ export class SettingsTab extends PluginSettingTab {
     img.setAttribute('height', '36')
     img.src = 'https://cdn.ko-fi.com/cdn/kofi2.png?v=3'
     img.alt = 'Buy Me a Coffee at ko-fi.com'
-    img.style.border = '0px'
-    img.style.height = '36px'
-    img.style.marginLeft = '1em'
+    img.addClass('omnisearch-sponsor-image')
     a.appendChild(img)
     divSponsor.appendChild(a)
 
