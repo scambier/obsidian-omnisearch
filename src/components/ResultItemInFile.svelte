@@ -14,6 +14,8 @@
 
 <ResultItemContainer
   id="{index.toString()}"
+  app={plugin.app}
+  filePath={note.path}
   on:auxclick
   on:click
   on:longpress

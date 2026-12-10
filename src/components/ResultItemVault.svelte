@@ -79,7 +79,7 @@
     }
 
     // Load file icon
-    const fileIconName = getIconNameForPath(note.path, iconData)
+    const fileIconName = getIconNameForPath(note.path)
     if (fileIconName) {
       fileIconSVG = await loadIconSVG(
         fileIconName,
@@ -194,6 +194,8 @@
 <ResultItemContainer
   {glyph}
   id={note.path}
+  app={plugin.app}
+  filePath={note.path}
   cssClass=" {note.isEmbed ? 'omnisearch-result__embed' : ''}"
   on:auxclick
   on:click
