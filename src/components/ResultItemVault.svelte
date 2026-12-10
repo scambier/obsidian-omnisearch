@@ -79,7 +79,7 @@
     }
 
     // Load file icon
-    const fileIconName = getIconNameForPath(note.path)
+    const fileIconName = getIconNameForPath(note.path, iconData)
     if (fileIconName) {
       fileIconSVG = await loadIconSVG(
         fileIconName,
