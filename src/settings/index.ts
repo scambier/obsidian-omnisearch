@@ -636,8 +636,12 @@ export class SettingsTab extends PluginSettingTab {
               Use this if Omnisearch results are inconsistent, missing, or appear outdated.<br>
               ${needsARestart}`),
             visible: () => isCacheEnabled(this.plugin),
-            action: () => {
-              void this.plugin.database.clearCache()
+            render: (setting: Setting) => {
+              setting.addButton(btn =>
+                btn.setButtonText('Clear cache').onClick(() => {
+                  void this.plugin.database.clearCache()
+                })
+              )
             },
           },
         ],
