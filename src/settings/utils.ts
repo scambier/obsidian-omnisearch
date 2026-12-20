@@ -1,5 +1,5 @@
-import { App, Platform, Plugin } from 'obsidian'
-import { settings } from '.'
+import { App, Platform } from 'obsidian'
+import type OmnisearchPlugin from '../main'
 import { K_DISABLE_OMNISEARCH, RecencyCutoff } from '../globals'
 
 export function htmlDescription(htmlContent: string): DocumentFragment {
@@ -42,12 +42,12 @@ export function isPluginDisabled(app: App): boolean {
   return app.loadLocalStorage(K_DISABLE_OMNISEARCH) === '1'
 }
 
-export async function saveSettings(plugin: Plugin): Promise<void> {
-  await plugin.saveData(settings)
+export async function saveSettings(plugin: OmnisearchPlugin): Promise<void> {
+  await plugin.saveData(plugin.settings)
 }
 
-export function isCacheEnabled(): boolean {
-  return !Platform.isIosApp && settings.useCache
+export function isCacheEnabled(plugin: OmnisearchPlugin): boolean {
+  return !Platform.isIosApp && plugin.settings.useCache
 }
 export interface OmnisearchSettings extends WeightingSettings {
   weightCustomProperties: { name: string; weight: number }[]
