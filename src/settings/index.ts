@@ -32,7 +32,7 @@ export const showExcerpt = writable(false)
 /**
  * Settings that require clearing the search cache when their value changes.
  */
-const CACHE_CLEARING_KEYS = new Set<string>([
+const CACHE_CLEARING_KEYS = new Set<keyof OmnisearchSettings>([
   // Indexing
   'PDFIndexing',
   'imagesIndexing',
@@ -76,20 +76,22 @@ export class SettingsTab extends PluginSettingTab {
 
   getControlValue(key: string): unknown {
     const settings = this.plugin.settings
-    switch (key) {
+    const settingKey = key as keyof OmnisearchSettings
+    switch (settingKey) {
       case 'downrankedFoldersFilters':
         return settings.downrankedFoldersFilters.join(',')
       case 'indexedFileTypes':
         return settings.indexedFileTypes.join(' ')
       default:
-        return (settings as unknown as Record<string, unknown>)[key]
+        return settings[settingKey]
     }
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
     const settings = this.plugin.settings
+    const settingKey = key as keyof OmnisearchSettings
 
-    switch (key) {
+    switch (settingKey) {
       case 'downrankedFoldersFilters':
         settings.downrankedFoldersFilters = (value as string)
           .split(',')
@@ -99,14 +101,14 @@ export class SettingsTab extends PluginSettingTab {
         settings.indexedFileTypes = (value as string).split(' ')
         break
       default:
-        ;(settings as unknown as Record<string, unknown>)[key] = value
+        ;(settings as unknown as Record<string, unknown>)[settingKey] = value
     }
 
-    if (CACHE_CLEARING_KEYS.has(key)) {
+    if (CACHE_CLEARING_KEYS.has(settingKey)) {
       this.clearCacheDebounced()
     }
 
-    switch (key) {
+    switch (settingKey) {
       case 'showExcerpt':
         showExcerpt.set(value as boolean)
         break
