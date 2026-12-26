@@ -27,32 +27,34 @@ export class NotesIndexer {
   }
 
   public async refreshIndex(): Promise<void> {
-    const queued = [...this.notesToReindex]
+    // Snapshot and clear before awaiting so a failing refresh cannot leave
+    // notes queued for every subsequent blur, while notes flagged during the
+    // refresh remain queued for the next one.
+    const queuedPaths = [
+      ...new Set([...this.notesToReindex].map(file => file.path)),
+    ]
+    this.notesToReindex.clear()
 
     // A note can be deleted after being flagged for reindexing. Skip those,
     // and make sure their stale path is removed from the search index.
-    const existing = queued.filter(file =>
-      this.plugin.app.vault.getAbstractFileByPath(file.path)
+    const existingPaths = queuedPaths.filter(path =>
+      this.plugin.app.vault.getAbstractFileByPath(path)
     )
-    for (const file of existing) {
-      logVerbose('Updating file', file.path)
-      await this.plugin.documentsRepository.addDocument(file.path)
+    for (const path of existingPaths) {
+      logVerbose('Updating file', path)
+      await this.plugin.documentsRepository.addDocument(path)
     }
 
-    const existingPaths = existing.map(file => file.path)
     if (existingPaths.length) {
       this.plugin.searchEngine.removeFromPaths(existingPaths)
       await this.plugin.searchEngine.addFromPaths(existingPaths)
     }
 
-    const deletedPaths = queued
-      .filter(file => !existing.includes(file))
-      .map(file => file.path)
+    const existingPathSet = new Set(existingPaths)
+    const deletedPaths = queuedPaths.filter(path => !existingPathSet.has(path))
     if (deletedPaths.length) {
       this.plugin.searchEngine.removeFromPaths(deletedPaths)
     }
-
-    this.notesToReindex.clear()
   }
 
   public isFileIndexable(path: string): boolean {
