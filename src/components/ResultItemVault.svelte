@@ -42,7 +42,7 @@
   // Lazy-computed body matches for offscreen results
   // Pre-computed for first 10 visible results, deferred for the rest
   let lazyMatches: SearchMatch[] = []
-  let lazyMatchesTimeout: ReturnType<typeof setTimeout> | undefined
+  let lazyMatchesTimeout: number | undefined
 
   // Initialize icon data and icon packs once when the component mounts
   onMount(async () => {
@@ -136,7 +136,7 @@
   // Compute body matches lazily for offscreen results
   $: {
     // Drop any pending scan for a previous note
-    clearTimeout(lazyMatchesTimeout)
+    window.clearTimeout(lazyMatchesTimeout)
     lazyMatches = []
 
     if (note.matches.length > 0) {
@@ -144,7 +144,7 @@
     } else if (note.foundWords.length > 0 && note.content) {
       // Defer heavy regex to avoid blocking first paint
       const currentNote = note
-      lazyMatchesTimeout = setTimeout(() => {
+      lazyMatchesTimeout = window.setTimeout(() => {
         lazyMatches = plugin.textProcessor.getMatches(
           currentNote.content,
           currentNote.foundWords
@@ -154,7 +154,7 @@
   }
 
   onDestroy(() => {
-    clearTimeout(lazyMatchesTimeout)
+    window.clearTimeout(lazyMatchesTimeout)
   })
 
   $: cleanedContent = plugin.textProcessor.makeExcerpt(
@@ -234,7 +234,7 @@
     </div>
 
     <!-- Folder path -->
-    {#if notePath}
+    {#if plugin.settings.showFilePath && notePath}
       <div class="omnisearch-result__folder-path">
         <!-- Folder Icon -->
         {#if folderIconSVG}
@@ -243,6 +243,15 @@
         <span>
           {@html plugin.textProcessor.highlightText(notePath, matchesNotePath)}
         </span>
+      </div>
+    {/if}
+
+    <!-- Tags -->
+    {#if plugin.settings.showTags && note.tags?.length}
+      <div class="omnisearch-result__tags">
+        {#each note.tags as tag}
+          <span class="omnisearch-result__tag">{tag}</span>
+        {/each}
       </div>
     {/if}
 

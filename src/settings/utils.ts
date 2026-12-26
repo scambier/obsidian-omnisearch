@@ -1,10 +1,10 @@
-import { App, Platform, Plugin } from 'obsidian'
-import { settings } from '.'
+import { App, Platform } from 'obsidian'
+import type OmnisearchPlugin from '../main'
 import { K_DISABLE_OMNISEARCH, RecencyCutoff } from '../globals'
 
 export function htmlDescription(htmlContent: string): DocumentFragment {
   const desc = new DocumentFragment()
-  const span = desc.appendChild(document.createElement('span'))
+  const span = desc.appendChild(createSpan())
 
   // Parse HTML string safely using DOMParser
   const parser = new DOMParser()
@@ -42,12 +42,12 @@ export function isPluginDisabled(app: App): boolean {
   return app.loadLocalStorage(K_DISABLE_OMNISEARCH) === '1'
 }
 
-export async function saveSettings(plugin: Plugin): Promise<void> {
-  await plugin.saveData(settings)
+export async function saveSettings(plugin: OmnisearchPlugin): Promise<void> {
+  await plugin.saveData(plugin.settings)
 }
 
-export function isCacheEnabled(): boolean {
-  return !Platform.isIosApp && settings.useCache
+export function isCacheEnabled(plugin: OmnisearchPlugin): boolean {
+  return !Platform.isIosApp && plugin.settings.useCache
 }
 export interface OmnisearchSettings extends WeightingSettings {
   weightCustomProperties: { name: string; weight: number }[]
@@ -84,6 +84,10 @@ export interface OmnisearchSettings extends WeightingSettings {
   ribbonIcon: boolean
   /** Display the small contextual excerpt in search results */
   showExcerpt: boolean
+  /** Display the file path in search results */
+  showFilePath: boolean
+  /** Show tags associated with each file in search results */
+  showTags: boolean
   /** Number of embeds references to display in search results */
   maxEmbeds: number
   /** Render line returns with <br> in excerpts */

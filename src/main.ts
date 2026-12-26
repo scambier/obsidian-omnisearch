@@ -66,7 +66,7 @@ export default class OmnisearchPlugin extends Plugin {
     this.settings = await loadSettings(this)
     this.addSettingTab(new SettingsTab(this))
 
-    if (!Platform.isMobile) {
+    if (Platform.isDesktop) {
       import('./tools/api-server')
         .then(m => (this.apiHttpServer = m.getServer(this)))
         .catch(e => {
@@ -195,7 +195,7 @@ export default class OmnisearchPlugin extends Plugin {
 
   onunload(): void {
     // @ts-expect-error - the global API is defined at runtime in tools/api.ts
-    delete globalThis['omnisearch']
+    delete window['omnisearch']
 
     if (this.refreshIndexCallback) {
       removeEventListener('blur', this.refreshIndexCallback)
@@ -251,31 +251,26 @@ export default class OmnisearchPlugin extends Plugin {
   }
 
   private async populateIndex(): Promise<void> {
-    console.time('Indexing total time')
     indexingStep.set(IndexingStepType.ReadingFiles)
     const files = this.app.vault
       .getFiles()
       .filter(f => this.notesIndexer.isFileIndexable(f.path))
     console.debug(`${files.length} files total`)
-    console.debug(`Cache is ${isCacheEnabled() ? 'enabled' : 'disabled'}`)
+    console.debug(`Cache is ${isCacheEnabled(this) ? 'enabled' : 'disabled'}`)
     // Map documents in the background
     // Promise.all(files.map(f => cacheManager.addToLiveCache(f.path)))
 
     const searchEngine = this.searchEngine
-    if (isCacheEnabled()) {
-      console.time('Loading index from cache')
+    if (isCacheEnabled(this)) {
       indexingStep.set(IndexingStepType.LoadingCache)
-      const hasCache = await searchEngine.loadCache()
-      if (hasCache) {
-        console.timeEnd('Loading index from cache')
-      }
+      await searchEngine.loadCache()
     }
 
     const diff = searchEngine.getDocumentsToReindex(
       files.map(f => ({ path: f.path, mtime: f.stat.mtime }))
     )
 
-    if (isCacheEnabled()) {
+    if (isCacheEnabled(this)) {
       if (diff.toAdd.length) {
         console.debug(
           'Total number of files to add/update: ' + diff.toAdd.length
@@ -288,7 +283,7 @@ export default class OmnisearchPlugin extends Plugin {
       }
     }
 
-    if (diff.toAdd.length >= 1000 && isCacheEnabled()) {
+    if (diff.toAdd.length >= 1000 && isCacheEnabled(this)) {
       new Notice(
         `${diff.toAdd.length} files need to be indexed. Obsidian may experience stutters and freezes during the process`,
         10_000
@@ -299,7 +294,7 @@ export default class OmnisearchPlugin extends Plugin {
     searchEngine.removeFromPaths(diff.toRemove.map(o => o.path))
     await searchEngine.addFromPaths(diff.toAdd.map(o => o.path))
 
-    if ((diff.toRemove.length || diff.toAdd.length) && isCacheEnabled()) {
+    if ((diff.toRemove.length || diff.toAdd.length) && isCacheEnabled(this)) {
       indexingStep.set(IndexingStepType.WritingCache)
 
       // Disable settings.useCache while writing the cache, in case it freezes
@@ -320,8 +315,7 @@ export default class OmnisearchPlugin extends Plugin {
       }
     }
 
-    console.timeEnd('Indexing total time')
-    if (diff.toAdd.length >= 1000 && isCacheEnabled()) {
+    if (diff.toAdd.length >= 1000 && isCacheEnabled(this)) {
       new Notice(`Your files have been indexed.`)
     }
     indexingStep.set(IndexingStepType.Done)
