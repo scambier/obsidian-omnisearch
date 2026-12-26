@@ -1,6 +1,6 @@
 <script lang="ts">
   import { MarkdownView, Notice, Platform, TFile, debounce } from 'obsidian'
-  import { onDestroy, onMount, tick } from 'svelte'
+  import { onDestroy, onMount, tick, untrack } from 'svelte'
   import InputSearch from './InputSearch.svelte'
   import ModalContainer from './ModalContainer.svelte'
   import {
@@ -41,7 +41,7 @@
 
   let selectedIndex = $state(0)
   let historySearchIndex = 0
-  let searchQuery = $state(previousQuery ?? '')
+  let searchQuery = $state(untrack(() => previousQuery ?? ''))
   let resultNotes: ResultNote[] = $state([])
   let query: Query
   let indexingStepDesc = $state('')
