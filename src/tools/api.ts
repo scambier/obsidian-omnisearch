@@ -78,7 +78,7 @@ export function registerAPI(plugin: OmnisearchPlugin): void {
 
   // Public api
   // @ts-expect-error - the global API is only declared at runtime
-  globalThis['omnisearch'] = api
+  window['omnisearch'] = api
   // Deprecated
   const registry = (plugin.app as AppWithPlugins).plugins?.plugins
   if (registry?.['omnisearch']) {
