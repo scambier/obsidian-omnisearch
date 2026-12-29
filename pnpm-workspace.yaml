@@ -4,3 +4,6 @@ allowBuilds:
   unrs-resolver: true
 patchedDependencies:
   dexie: patches/dexie.patch
+overrides:
+  "markdown-link-extractor>parse5": "8.1.1"
+  "markdown-link-extractor>domutils": "4.0.3"
