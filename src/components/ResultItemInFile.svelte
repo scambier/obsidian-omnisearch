@@ -20,6 +20,10 @@
   on:mousemove
   selected="{selected}">
   <div class="omnisearch-result__body">
-    {@html plugin.textProcessor.highlightText(cleanedContent, note.matches)}
+    {@html plugin.textProcessor.highlightText(
+      cleanedContent,
+      note.matches,
+      false
+    )}
   </div>
 </ResultItemContainer>
