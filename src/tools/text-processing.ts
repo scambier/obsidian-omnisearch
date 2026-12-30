@@ -32,29 +32,37 @@ export class TextProcessor {
   }
 
   /**
-   * Clear the highlight regex cache. Call at the start of each search.  
+   * Clear the highlight regex cache. Call at the start of each search.
    */
   public clearHighlightCache(): void {
     this.highlightRegexCache.clear()
   }
 
   /**
-   * Wraps the matches in the text with a <span> element and a highlight class
+   * Wraps the matches in the text with a <span> element and a highlight class.
+   * By default, escapes the text as HTML.
    * @param text
    * @param matches
+   * @param mustEscapeHtml
    * @returns The html string with the matches highlighted
    */
-  public highlightText(text: string, matches: SearchMatch[]): string {
+  public highlightText(
+    text: string,
+    matches: SearchMatch[],
+    mustEscapeHtml = true
+  ): string {
     const highlightClass = `suggestion-highlight omnisearch-highlight ${
       this.plugin.settings.highlight ? 'omnisearch-default-highlight' : ''
     }`
 
+    const escapedText = mustEscapeHtml ? escapeHTML(text) : text
+
     if (!matches.length) {
-      return text
+      return escapedText
     }
     try {
       const cacheKey = matches
-        .map(m => escapeRegExp(m.match))
+        .map(m => escapeRegExp(escapeHTML(m.match)))
         .sort()
         .join('|')
 
@@ -64,13 +72,13 @@ export class TextProcessor {
         this.highlightRegexCache.set(cacheKey, regex)
       }
 
-      return text.replace(
+      return escapedText.replace(
         regex,
         `<span class="${highlightClass}">$1</span>`
       )
     } catch (e) {
       console.error('Omnisearch - Error in highlightText()', e)
-      return text
+      return escapedText
     }
   }
 

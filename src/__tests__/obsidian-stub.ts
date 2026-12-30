@@ -40,3 +40,5 @@ export function getAllTags(
 export class MarkdownView {}
 export class TFile {}
 export class WorkspaceLeaf {}
+export class Notice {}
+export const Platform = { isMacOS: false }

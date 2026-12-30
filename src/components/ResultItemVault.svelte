@@ -262,7 +262,8 @@
           <div class="omnisearch-result__body">
             {@html plugin.textProcessor.highlightText(
               cleanedContent,
-              lazyMatches
+              lazyMatches,
+              false
             )}
           </div>
         {/if}
