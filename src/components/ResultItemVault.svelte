@@ -194,6 +194,8 @@
 <ResultItemContainer
   {glyph}
   id={note.path}
+  app={plugin.app}
+  filePath={note.path}
   cssClass=" {note.isEmbed ? 'omnisearch-result__embed' : ''}"
   on:auxclick
   on:click
